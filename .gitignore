@@ -1,0 +1,6 @@
+.omega_secret
+omega.db
+omega.db-wal
+omega.db-shm
+workspaces/
+__pycache__/
