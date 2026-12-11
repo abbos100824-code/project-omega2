@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Project Omega v0.2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0c1220;--sf:#141c2e;--ln:#26324d;--tx:#e8e3d6;--mu:#8f98b0;--a:#f0a93b;--b:#7d92ff;--ok:#5fd0a0;--er:#e5645b;--fd:"Unbounded","Trebuchet MS",sans-serif;--fb:"Onest",system-ui,sans-serif;color-scheme:dark}
+:root[data-theme="light"]{--bg:#eef1f7;--sf:#fff;--ln:#cfd6e6;--tx:#14203a;--mu:#5b6785;--a:#a85f00;--b:#3347d9;--ok:#0e8a5f;--er:#c93b32;color-scheme:light}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:14.5px/1.55 var(--fb)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:225px 1fr;height:100%}
+nav{border-right:1px solid var(--ln);padding:16px 10px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.logo{font:700 19px var(--fd);padding:0 10px 12px;display:flex;align-items:center;gap:10px}
+.logo i{font-style:normal;width:32px;height:32px;border-radius:50%;border:2px solid var(--a);display:grid;place-items:center;color:var(--a)}
+.nv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 10px;color:var(--mu)}
+.nv:hover{background:var(--sf);color:var(--tx)}
+.nv[aria-current="true"]{background:var(--sf);color:var(--tx);box-shadow:inset 3px 0 0 var(--c,var(--a))}
+.nv b{width:22px;text-align:center;color:var(--c,var(--a));font:500 14px var(--fd)}
+.sp{flex:1}
+main{overflow:auto;padding:22px clamp(14px,2.5vw,34px)}
+h1{font:700 clamp(20px,2.6vw,28px)/1.15 var(--fd);margin:0 0 6px}
+.sub{color:var(--mu);margin:0 0 16px;max-width:72ch;font-size:13.5px}
+.home{display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:28px;align-items:start}
+.ring{width:100%;height:auto}.orb{transform-origin:200px 200px;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.node{cursor:pointer}.node circle{fill:var(--sf);stroke:var(--ln);stroke-width:1.5}
+.node:hover circle,.node.on circle{stroke:var(--a)}
+.node text{fill:var(--tx);font:500 10px var(--fd);text-anchor:middle;pointer-events:none}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px 16px}
+.card h2{font:600 15px var(--fd);margin:0 0 8px}
+.st{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mu)}
+.st.ok{color:var(--ok);border-color:var(--ok)}
+pre{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;overflow:auto;font:12px/1.45 monospace;margin:8px 0 0;max-height:220px}
+.wsg{display:grid;grid-template-columns:1fr 390px;gap:18px;height:calc(100vh - 54px)}
+.chat{display:flex;flex-direction:column;min-height:0}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 12px}
+.m{max-width:76ch;padding:10px 14px;border-radius:12px;white-space:pre-wrap;border:1px solid var(--ln);background:var(--sf);word-break:break-word}
+.m.u{align-self:flex-end;border-color:var(--c,var(--a))}
+.m.err{border-color:var(--er)}
+.m.tool{font-size:12.5px;border-left:3px solid var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--sf))}
+.empty{color:var(--mu);border:1px dashed var(--ln);border-radius:12px;padding:16px}
+.row{display:flex;gap:8px;align-items:center}
+.in{flex:1;min-width:0;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:8px 10px}
+.btn{background:var(--a);color:#14100a;border:0;border-radius:8px;padding:8px 13px;font-weight:600;white-space:nowrap}
+.btn.sm{padding:5px 9px;font-size:12.5px}
+.btn.g{background:none;color:var(--tx);border:1px solid var(--ln)}
+.aside{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:7px;font-size:13px;color:var(--mu)}
+.tab.on{border-color:var(--c,var(--a));color:var(--tx);font-weight:600}
+.pane{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.tcard{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:11px 12px}
+.tcard h3{margin:0 0 6px;font:600 13.5px var(--fd);display:flex;justify-content:space-between;align-items:center}
+.tcard small{color:var(--mu);display:block;margin-bottom:8px;font-size:12px}
+.fitem{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-size:13px}
+.fitem span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.notes{display:flex;flex-direction:column;gap:7px}
+.note{font-size:13px;border-left:3px solid var(--c,var(--a));padding:2px 0 2px 9px;word-break:break-word}
+canvas.v3d{width:100%;height:210px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;display:block;cursor:grab}
+iframe.prev{width:100%;height:260px;border:1px solid var(--ln);border-radius:8px;background:#0c1220}
+.qopt{display:block;width:100%;text-align:left;margin:4px 0;padding:7px 10px;border-radius:7px;border:1px solid var(--ln);background:var(--bg)}
+.qopt.ok{border-color:var(--ok);color:var(--ok)}.qopt.bad{border-color:var(--er);color:var(--er)}
+.sw{display:inline-block;width:22px;height:22px;border-radius:5px;border:1px solid var(--ln);margin-right:4px}
+dialog{background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:14px;width:min(440px,92vw);padding:18px}
+dialog::backdrop{background:rgba(5,8,16,.65)}
+label{display:block;font-size:12.5px;color:var(--mu);margin:10px 0 4px}
+dialog .in{width:100%}
+@media (max-width:960px){.app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+nav{flex-direction:row;border-right:0;border-bottom:1px solid var(--ln);overflow-x:auto;padding:8px}
+.logo,.sp{display:none}.nv{width:auto;white-space:nowrap}
+.home,.wsg{grid-template-columns:1fr;height:auto}.msgs{min-height:220px;max-height:50vh}}
+</style>
+</head>
+<body>
+<div class="app"><nav id="rail"></nav><main id="main"></main></div>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ===== OMEGA CORE + BACKEND API ===== */
+const Omega=(()=>{
+  const R={module:{},workspace:{},provider:{},agent:{}};
+  const store={
+    get(){try{return JSON.parse(localStorage.getItem("omega:v2"))||{}}catch{return{}}},
+    set(s){try{localStorage.setItem("omega:v2",JSON.stringify(s))}catch{}}
+  };
+  const register=(k,i)=>(R[k][i.id]=i);
+  const ctx=id=>{const s=store.get();s.ws=s.ws||{};return s.ws[id]||{msgs:[],notes:[]}};
+  const saveCtx=(id,c)=>{const s=store.get();s.ws=s.ws||{};s.ws[id]=c;store.set(s);if(API.tok())API.call("/api/context/"+id,"PUT",c).catch(()=>{})};
+  const settings=()=>Object.assign({provider:"srv-mock",key:"",model:"",baseURL:""},store.get().settings||{});
+  const saveSettings=v=>{const s=store.get();s.settings=v;store.set(s)};
+  async function syncCtx(id){
+    if(!API.tok())return ctx(id);
+    try{const d=await API.call("/api/context/"+id);const s=store.get();s.ws=s.ws||{};s.ws[id]=d;store.set(s);return d}catch{return ctx(id)}
+  }
+  async function run(wsId,text){
+    const w=R.workspace[wsId],a=R.agent[w.agent],c=ctx(wsId),st=settings(),p=R.provider[st.provider]||R.provider["srv-mock"];
+    c.msgs.push({r:"u",t:text});saveCtx(wsId,c);
+    const system=a.system+(c.notes.length?"\nLoyiha konteksti:\n- "+c.notes.join("\n- "):"");
+    const messages=c.msgs.filter(m=>!m.err&&m.r!=="tool").slice(-12).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}));
+    try{
+      const res=await p.chat({ws:wsId,system,messages,settings:st});
+      const out=typeof res==="string"?res:res.text;
+      c.msgs.push({r:"a",t:out});
+      if(res&&res.tool_results&&res.tool_results.length){
+        res.tool_results.forEach(tr=>c.msgs.push({r:"tool",t:`[Vosita: ${tr.tool}] `+(tr.ok?JSON.stringify(tr.result):("Xato: "+tr.error))}));
+      }
+    }catch(e){c.msgs.push({r:"a",t:"Xato: "+e.message,err:1})}
+    saveCtx(wsId,c);return c;
+  }
+  return{R,store,register,ctx,saveCtx,syncCtx,settings,saveSettings,run};
+})();
+
+const API={
+  tok:()=>Omega.store.get().tok||"",
+  async call(path,method,body){
+    const base=(Omega.store.get().server||"").replace(/\/$/,"");let r;
+    try{r=await fetch(base+path,{method:method||"GET",headers:{"content-type":"application/json",authorization:"Bearer "+API.tok()},body:body?JSON.stringify(body):undefined})}
+    catch{throw new Error("Backend ulanmagan. python3 server.py ni ishga tushiring.")}
+    const d=await r.json().catch(()=>({}));
+    if(r.status===401&&API.tok()){const s=Omega.store.get();delete s.tok;Omega.store.set(s)}
+    if(!r.ok)throw new Error(d.error||("HTTP "+r.status));
+    return d;
+  }
+};
+
+/* ===== PROVAYDERLAR ===== */
+[["mock","Server: Demo (Tool-calling bilan)"],["groq","Server: Groq"],["anthropic","Server: Anthropic"],["openai","Server: OpenAI-mos"]].forEach(([p,n])=>
+  Omega.register("provider",{id:"srv-"+p,name:n,chat:async({ws,system,messages,settings})=>
+    await API.call("/api/chat","POST",{ws,provider:p,model:settings.model||undefined,base_url:settings.baseURL||undefined,system,messages})}));
+Omega.register("provider",{id:"local-mock",name:"Offline Demo (brauzerda)",chat:async({messages})=>
+  "Offline rejim: Backend ulanmagan. To‘liq vositalar uchun python3 server.py ni ishga tushiring va Identity'dan kiring.\nXabar: "+messages[messages.length-1].content});
+
+/* ===== YADRO MODULLARI + 6 WORKSPACE ===== */
+[["id","ID","Identity & Permission","Akkauntlar, 4 rol, shifrlangan AI kalitlar va audit.","ishlaydi","Keyingi: OAuth, jamoaviy rollar."],
+ ["ctx","CTX","Universal Context Engine","Har workspace uchun suhbat + yozuvlar backend SQLite bilan sinxronlanadi.","ishlaydi","Keyingi: vektorli qidiruv."],
+ ["agt","AGT","AI Agent Runtime","Agentlar chat ichida [[TOOL:...]] orqali real vositalarni chaqira oladi.","ishlaydi","Keyingi: ko‘p agentli rejalash."],
+ ["tool","TL","Universal Tool Protocol","IT, 3D/Blender, Media, Ta’lim, Avtomatizatsiya va Tadqiqot uchun 16+ real vosita.","ishlaydi","Har workspace sandbox papkada ishlaydi."],
+ ["ws","WS","Workspace Engine","6 ta ixtisoslashgan ish muhiti + fayl muharriri + jonli 3D/SVG/Quiz ko‘ruvchi.","ishlaydi","Barcha fayllar ajratilgan papkada."],
+ ["wf","WF","Workflow & Event Engine","Qadamlar: ai, tool, http, set, note, emit. Triggerlar: qo‘lda va hodisali.","ishlaydi","Endi workflow ichida har qanday tool ishlaydi."],
+ ["res","RES","Resource & Cloud Manager","Oylik token limiti, RPM cheklovi va provayder bo‘yicha statistika.","ishlaydi","WAL rejimli SQLite bilan barqaror."],
+ ["ext","EXT","Ecosystem & Extension Engine","Backend @tool dekoratori va frontend reyestri orqali tezkor kengaytirish.","ishlaydi","Plugin ekotizimi asosi."]
+].forEach(([id,ab,name,desc,st,next])=>Omega.register("module",{id,ab,name,desc,st,next}));
+
+[["it","IT","#7d92ff","Kod yozish, Python runner, xavfsizlik tahlili va lokal Git.","Kod agenti","Sen tajribali dasturchi va kiberxavfsizlik ustozisan. Kerak bo‘lsa fs.write, code.run_python va sec.analyze vositalarini ishlat."],
+ ["game","3D","#f0a93b","Blender bpy skriptlari, 3D .obj preview va o‘yin sahnasi.","3D & O‘yin agenti","Sen 3D modellashtirish va o‘yin yaratish ustozisan. Foydalanuvchi qahramon yoki o‘yin so‘rasa blender.generate_script yoki game.scaffold_scene vositasini ishlat."],
+ ["media","M","#e07bb5","SVG grafika, storyboard ssenariy va rang palitrasi.","Media agenti","Sen dizayner va kontent rejissorisan. media.svg_gen, media.storyboard, media.palette vositalaridan foydalan."],
+ ["edu","T","#5fd0a0","Interaktiv quizlar, dasturlash topshiriqlari va amaliy o‘rganish.","O‘qituvchi agent","Sen amaliy ustozsan. Tayyor javobni shunchaki bermay, edu.quiz_gen va edu.challenge orqali o‘rgat."],
+ ["auto","A","#f08a5d","Workflow yaratish, API testlash va hodisali avtomatizatsiya.","Avtomatlashtirish agenti","Sen avtomatlashtirish muhandisisan. auto.create_wf, auto.http_test va auto.emit vositalaridan foydalan."],
+ ["res2","R","#58c4dd","Veb manbalarni tahlil qilish, taqqoslash jadvali va manbali yozuvlar.","Tadqiqot agenti","Sen tahlilchisan. research.fetch_extract, research.compare_table va research.cite_note vositalarini ishlat."]
+].forEach(([id,g,color,desc,an,system],i)=>{
+  const names=["IT Workspace","3D & Game","AI Media","Education","Automation","Research"];
+  Omega.register("agent",{id:"ag-"+id,name:an,system});
+  Omega.register("workspace",{id,g,color,name:names[i],desc,agent:"ag-"+id});
+});
+
+/* ===== HOLAT VA 3D WIREFRAME VIEWER ===== */
+let view="home",sel="tool",tab="tools",busy=false,wsFiles=[],openFile=null,toolOut="",animId=null;
+function drawOBJ(canvas,text){
+  if(animId)cancelAnimationFrame(animId);
+  const ctx=canvas.getContext("2d"),verts=[],faces=[];
+  text.split("\n").forEach(l=>{
+    const p=l.trim().split(/\s+/);
+    if(p[0]==="v")verts.push([+p[1],+p[2],+p[3]]);
+    else if(p[0]==="f")faces.push(p.slice(1).map(x=>parseInt(x,10)-1));
+  });
+  if(!verts.length)return;
+  let min=[1e9,1e9,1e9],max=[-1e9,-1e9,-1e9];
+  verts.forEach(v=>{for(let i=0;i<3;i++){min[i]=Math.min(min[i],v[i]);max[i]=Math.max(max[i],v[i])}});
+  const ctr=[0,1,2].map(i=>(min[i]+max[i])/2),sc=1.8/Math.max(0.01,...[0,1,2].map(i=>max[i]-min[i]));
+  const nv=verts.map(v=>[(v[0]-ctr[0])*sc,(v[1]-ctr[1])*sc,(v[2]-ctr[2])*sc]);
+  let ay=0.5,ax=0.35,drag=false,lx=0,ly=0;
+  canvas.onpointerdown=e=>{drag=true;lx=e.clientX;ly=e.clientY};
+  canvas.onpointerup=canvas.onpointerleave=()=>drag=false;
+  canvas.onpointermove=e=>{if(!drag)return;ay+=(e.clientX-lx)*0.012;ax+=(e.clientY-ly)*0.012;lx=e.clientX;ly=e.clientY};
+  function frame(){
+    if(!document.body.contains(canvas))return;
+    if(!drag)ay+=0.01;
+    const w=canvas.width=canvas.clientWidth,h=canvas.height=canvas.clientHeight;
+    ctx.clearRect(0,0,w,h);ctx.strokeStyle="#f0a93b";ctx.lineWidth=1.3;
+    const cy=Math.cos(ay),sy=Math.sin(ay),cx=Math.cos(ax),sx=Math.sin(ax);
+    const pr=nv.map(([x,y,z])=>{
+      const x1=x*cy-z*sy,z1=x*sy+z*cy,y2=y*cx-z1*sx,z2=y*sx+z1*cx,d=3.2/(3.6-z2);
+      return [w/2+x1*d*h*0.38,h/2-y2*d*h*0.38];
+    });
+    ctx.beginPath();
+    faces.forEach(f=>{for(let i=0;i<f.length;i++){const a=pr[f[i]],b=pr[f[(i+1)%f.length]];if(a&&b){ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}}});
+    ctx.stroke();
+    animId=requestAnimationFrame(frame);
+  }
+  frame();
+}
+
+/* ===== HAR WORKSPACE UCHUN MAXSUS ASBOBLAR PANELLARI ===== */
+function toolsPane(id){
+  if(!API.tok())return `<div class="empty">Real vositalarni ishlatish uchun avval <b>Identity</b> bo‘limidan ro‘yxatdan o‘ting yoki kiring (1-foydalanuvchi owner bo‘ladi).</div>`;
+  const boxOut=toolOut?`<div class="tcard"><h3>Oxirgi natija</h3><pre>${esc(toolOut)}</pre></div>`:"";
+  if(id==="it") return `
+    <div class="tcard"><h3>Python Runner</h3><small>Sandbox ichida .py fayl yaratish va ishlatish</small>
+      <input class="in" id="it-fn" value="main.py" style="width:100%;margin-bottom:6px">
+      <textarea class="in" id="it-code" rows="4" style="width:100%;font:12px monospace">print("Omega IT Sandbox tayyor!")\nprint("2^10 =", 2**10)</textarea>
+      <div class="row" style="margin-top:6px"><button class="btn sm" data-tool="it-run">Saqlash va Ishlatish</button><button class="btn sm g" data-tool="it-sec">Xavfsizlik tahlili</button></div></div>
+    <div class="tcard"><h3>Lokal Git</h3><small>Loyiha papkasida versiya nazorati</small>
+      <div class="row"><button class="btn sm g" data-tool="git-st">Git Status</button><button class="btn sm g" data-tool="git-init">Git Init</button></div></div>`+boxOut;
+  if(id==="game") return `
+    <div class="tcard"><h3>3D Model + Blender bpy</h3><small>Tayyor 3D .obj + Blender eksport skriptini yaratadi</small>
+      <div class="row" style="margin-bottom:6px"><input class="in" id="g-name" value="hero" placeholder="Nomi"><select class="in" id="g-pre"><option value="hero">Qahramon (Hero)</option><option value="sword">Qilich (Sword)</option><option value="tower">Minora (Tower)</option><option value="cube">Kub</option></select></div>
+      <div class="row"><button class="btn sm" data-tool="g-gen">3D Yaratish</button><button class="btn sm g" data-tool="g-bl">Blender .glb eksport</button></div></div>
+    <div class="tcard"><h3>Mini O‘yin Sahnasi</h3><small>O‘rganish va tahrirlash uchun WASD o‘yin shabloni</small>
+      <div class="row"><input class="in" id="g-title" value="Omega Arena"><button class="btn sm" data-tool="g-scene">Sahna yaratish</button></div></div>`+boxOut;
+  if(id==="media") return `
+    <div class="tcard"><h3>SVG Banner / Logo</h3><small>Vektor grafika yaratadi (Fayllarda jonli ko‘rinadi)</small>
+      <input class="in" id="m-t" value="PROJECT OMEGA" style="width:100%;margin-bottom:6px">
+      <div class="row"><input class="in" id="m-s" value="AI Creative Studio"><button class="btn sm" data-tool="m-svg">SVG Yaratish</button></div></div>
+    <div class="tcard"><h3>Storyboard & Palitra</h3><small>Video kadrlar rejasi va CSS ranglar to‘plami</small>
+      <div class="row"><button class="btn sm g" data-tool="m-sb">Storyboard</button><select class="in" id="m-mood"><option value="cyber">Cyber</option><option value="warm">Warm</option><option value="clean">Clean</option></select><button class="btn sm g" data-tool="m-pal">Palitra</button></div></div>`+boxOut;
+  if(id==="edu") return `
+    <div class="tcard"><h3>Interaktiv Quiz Generator</h3><small>Fayllar bo‘limida bosib yechiladigan test yaratadi</small>
+      <div class="row"><input class="in" id="e-top" value="Python Asoslari"><button class="btn sm" data-tool="e-quiz">Test yaratish</button></div></div>
+    <div class="tcard"><h3>Amaliy Kod Topshirig‘i</h3><small>Avtomatik tekshiruv (unit test) bilan mashq yaratadi</small>
+      <div class="row"><input class="in" id="e-ch" value="sum_even"><button class="btn sm g" data-tool="e-chal">Topshiriq yaratish</button></div></div>`+boxOut;
+  if(id==="auto") return `
+    <div class="tcard"><h3>Tezkor API Tekshiruvi</h3><small>SSRF-himoyali tashqi HTTP GET so‘rov</small>
+      <div class="row"><input class="in" id="a-url" value="https://api.github.com"><button class="btn sm" data-tool="a-http">Tekshirish</button></div></div>
+    <div class="tcard"><h3>Workflow & Hodisa</h3><small>Avtomatik zanjir yaratish va hodisa yuborish</small>
+      <div class="row"><button class="btn sm" data-tool="a-wf">3D+Note Workflow</button><button class="btn sm g" data-tool="a-emit">Emit custom</button></div></div>`+boxOut;
+  return `
+    <div class="tcard"><h3>Veb Manbani Tahlil Qilish</h3><small>Sayt matnini tozalab Markdown faylga saqlaydi</small>
+      <div class="row"><input class="in" id="r-url" value="https://example.org"><button class="btn sm" data-tool="r-fetch">Tahlil</button></div></div>
+    <div class="tcard"><h3>Taqqoslash Jadvali</h3><small>Mezonlar bo‘yicha Markdown jadval yaratadi</small>
+      <div class="row"><input class="in" id="r-tit" value="AI_Vositalar"><button class="btn sm g" data-tool="r-cmp">Jadval yaratish</button></div></div>`+boxOut;
+}
+
+function filePreviewHTML(f){
+  if(!f)return "";
+  const n=f.path.toLowerCase();
+  if(n.endsWith(".obj")) return `<div class="tcard"><h3>3D Ko‘ruvchi: ${esc(f.path)} <small style="margin:0">aylantirish uchun sudrang</small></h3><canvas class="v3d" id="c3d"></canvas></div>`;
+  if(n.endsWith(".svg")) return `<div class="tcard"><h3>SVG Ko‘rinish: ${esc(f.path)}</h3><img style="width:100%;border-radius:8px" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(f.content)}" alt="SVG"></div>`;
+  if(n.endsWith(".html")) return `<div class="tcard"><h3>Jonli O‘yin / Sahifa: ${esc(f.path)}</h3><iframe class="prev" sandbox="allow-scripts" srcdoc="${esc(f.content)}"></iframe></div>`;
+  if(n.endsWith(".quiz.json")){
+    try{const q=JSON.parse(f.content);
+      return `<div class="tcard"><h3>Quiz: ${esc(q.topic)}</h3>`+q.questions.map((x,i)=>`<div style="margin:8px 0"><b>${i+1}. ${esc(x.q)}</b>`+
+        x.opts.map((o,j)=>`<button class="qopt" data-qans="${x.ans}" data-qi="${j}">${esc(o)}</button>`).join("")+`</div>`).join("")+`</div>`;
+    }catch{}
+  }
+  return `<div class="tcard"><h3>${esc(f.path)}</h3>
+    <textarea class="in" id="f-ed" rows="9" style="width:100%;font:12px monospace">${esc(f.content)}</textarea>
+    <div class="row" style="margin-top:6px"><button class="btn sm" data-fact="save">Saqlash</button>`+
+    (n.endsWith(".py")?`<button class="btn sm g" data-fact="runpy">Ishga tushirish</button>`:``)+`</div></div>`;
+}
+
+function filesPane(){
+  if(!API.tok())return `<div class="empty">Fayl tizimi uchun <b>Identity</b> bo‘limidan kiring.</div>`;
+  const list=wsFiles.length?wsFiles.map(f=>`<div class="fitem"><span data-fopen="${esc(f.name)}">${esc(f.name)}</span><small style="color:var(--mu)">${f.size}B</small><button class="btn sm g" data-fdel="${esc(f.name)}">×</button></div>`).join(""):`<div class="empty">Hali fayl yo‘q. Asboblar orqali yarating.</div>`;
+  return `<div class="row"><button class="btn sm g" data-fact="refresh">Yangilash</button><button class="btn sm g" data-fact="new">+ Yangi fayl</button></div>${list}${filePreviewHTML(openFile)}`;
+}
+
+/* ===== ASOSIY UI RENDER ===== */
+function rail(){
+  const W=Object.values(Omega.R.workspace);
+  $("#rail").innerHTML='<div class="logo"><i>Ω</i>Omega</div>'+
+    `<button class="nv" data-v="home" aria-current="${view==="home"}"><b>Ω</b>Markaz</button>`+
+    W.map(w=>`<button class="nv" style="--c:${w.color}" data-v="${w.id}" aria-current="${view===w.id}"><b>${w.g}</b>${esc(w.name)}</button>`).join("")+
+    [["id","◈","Identity"],["wf","⇄","Workflow"],["res","◔","Resurslar"]].map(([i,g,n])=>`<button class="nv" data-v="${i}" aria-current="${view===i}"><b>${g}</b>${n}</button>`).join("")+
+    '<span class="sp"></span><button class="nv" data-v="set"><b>⚙</b>Sozlamalar</button><button class="nv" data-v="theme"><b>◐</b>Mavzu</button>';
+}
+
+function home(){
+  const M=Object.values(Omega.R.module),m=Omega.R.module[sel],n=M.length;
+  const nodes=M.map((x,i)=>{const a=i/n*Math.PI*2-Math.PI/2,cx=200+140*Math.cos(a),cy=200+140*Math.sin(a);
+    return `<g class="node${x.id===sel?" on":""}" data-m="${x.id}"><circle cx="${cx}" cy="${cy}" r="25"/><text x="${cx}" y="${cy+4}">${x.ab}</text><circle cx="${cx+17}" cy="${cy-17}" r="4" style="fill:var(--ok);stroke:none"/></g>`}).join("");
+  return `<h1>Project Omega v0.2</h1><p class="sub">Sandboxed Workspaces + AI Tool Calling + 3D/IT/Media/Ta’lim vositalari. Har qism bitta yadroga ulangan.</p>
+  <div class="home"><svg class="ring" viewBox="0 0 400 400"><g class="orb"><circle cx="200" cy="200" r="140" fill="none" stroke="var(--ln)" stroke-dasharray="3 7"/></g><circle cx="200" cy="200" r="62" fill="var(--sf)" stroke="var(--a)" stroke-width="2"/><text x="200" y="221" text-anchor="middle" style="font:700 56px var(--fd);fill:var(--a)">Ω</text>${nodes}</svg>
+  <div><div class="card"><span class="st ok">${m.st}</span><h2>${esc(m.name)}</h2><div>${esc(m.desc)}</div><div style="color:var(--mu);margin-top:8px">${esc(m.next)}</div></div>
+  <div class="card" style="margin-top:14px"><h2>Tezkor sinab ko‘rish</h2>
+    <div style="color:var(--mu);font-size:13.5px">1. <b>Identity</b> bo‘limidan akkaunt yarating.<br>2. <b>3D & Game</b> bo‘limiga kirib «3D Yaratish» ni bosing yoki chatga <code>qahramon yarat</code> deb yozing.<br>3. <b>Fayllar</b> tabida <code>hero.obj</code> ni ochib 3D modelni aylantirib ko‘ring!</div></div></div></div>`;
+}
+
+function wsView(id){
+  const w=Omega.R.workspace[id],a=Omega.R.agent[w.agent],c=Omega.ctx(id),st=Omega.settings();
+  const prov=Omega.R.provider[st.provider]||Omega.R.provider["srv-mock"];
+  const msgs=c.msgs.length?c.msgs.map(m=>`<div class="m ${m.r==="u"?"u":""} ${m.r==="tool"?"tool":""} ${m.err?"err":""}">${esc(m.t)}</div>`).join(""):`<div class="empty">${esc(a.name)} tayyor. Vazifa yozing (masalan: 3D'da «qahramon yarat», IT'da «python kod yoz», Edu'da «quiz tuz») yoki o‘ng paneldan vositani bosing.</div>`;
+  const right=tab==="tools"?toolsPane(id):tab==="files"?filesPane():
+    `<div class="card"><h2>Kontekst yozuvlari</h2><div class="notes">${c.notes.map(n=>`<div class="note">${esc(n)}</div>`).join("")||'<span style="color:var(--mu)">Hali yozuv yo‘q.</span>'}</div>
+    <div class="row" style="margin-top:10px"><input class="in" id="nt" placeholder="Kontekst qo‘shish"><button class="btn sm g" id="addn">Qo‘shish</button></div></div>`;
+  return `<div class="wsg" style="--c:${w.color}">
+    <section class="chat"><h1>${esc(w.name)}</h1><p class="sub">${esc(w.desc)} | Provayder: ${esc(prov.name)}</p>
+      <div class="msgs" id="msgs">${msgs}${busy?'<div class="m">Agent va vositalar ishlamoqda…</div>':""}</div>
+      <div class="row"><input class="in" id="q" placeholder="${esc(a.name)}ga vazifa bering"><button class="btn" id="send">Yuborish</button></div>
+    </section>
+    <aside class="aside">
+      <div class="tabs"><button class="tab ${tab==="tools"?"on":""}" data-tab="tools">Asboblar</button><button class="tab ${tab==="files"?"on":""}" data-tab="files">Fayllar (${wsFiles.length})</button><button class="tab ${tab==="notes"?"on":""}" data-tab="notes">Kontekst</button></div>
+      <div class="pane">${right}</div>
+    </aside>
+  </div>`;
+}
+
+async function loadWS(id){
+  openFile=null;toolOut="";
+  if(API.tok()){
+    await Omega.syncCtx(id);
+    try{wsFiles=(await API.call("/api/files/"+id)).files}catch{wsFiles=[]}
+  }else wsFiles=[];
+  render();
+}
+
+function render(){
+  rail();
+  $("#main").innerHTML=view==="home"?home():SYS[view]?SYS[view]():wsView(view);
+  if(SYS[view+"_init"])SYS[view+"_init"]();
+  const m=$("#msgs");if(m)m.scrollTop=m.scrollHeight;
+  const c3=$("#c3d");if(c3&&openFile)drawOBJ(c3,openFile.content);
+}
+
+/* ===== SOZLAMALAR, IDENTITY, WORKFLOW, RESURSLAR ===== */
+function settingsDlg(){
+  const s=Omega.settings(),P=Object.values(Omega.R.provider);
+  $("#dlg").innerHTML=`<h2 style="font:600 17px var(--fd);margin:0">Sozlamalar</h2>
+  <label>AI provayder</label><select class="in" id="sp">${P.map(p=>`<option value="${p.id}" ${p.id===s.provider?"selected":""}>${esc(p.name)}</option>`).join("")}</select>
+  <label>Model (bo‘sh = standart)</label><input class="in" id="sm" value="${esc(s.model)}">
+  <label>Base URL (OpenAI-mos)</label><input class="in" id="sb" value="${esc(s.baseURL)}" placeholder="https://api.openai.com/v1">
+  <label>Backend manzili (bo‘sh = shu manzil)</label><input class="in" id="su" value="${esc(Omega.store.get().server||"")}" placeholder="http://localhost:8787">
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn g" id="cx">Bekor</button><button class="btn" id="sv">Saqlash</button></div>`;
+  $("#dlg").showModal();
+  $("#cx").onclick=()=>$("#dlg").close();
+  $("#sv").onclick=()=>{const o=Omega.store.get();o.server=$("#su").value.trim();Omega.store.set(o);Omega.saveSettings({provider:$("#sp").value,key:"",model:$("#sm").value.trim(),baseURL:$("#sb").value.trim()});$("#dlg").close();render()};
+}
+
+const SYS={},SV='<div id="sysv">Yuklanmoqda…</div><p id="er" style="color:var(--er)"></p>';
+const box=(t,h)=>`<div class="card" style="margin-bottom:14px"><h2>${t}</h2>${h}</div>`,fail=e=>`<div class="empty">${esc(e.message)}</div>`,when=t=>new Date(t*1000).toLocaleString("uz");
+SYS.id=()=>'<h1>Identity</h1><p class="sub">Akkaunt, rollar, shifrlangan AI kalitlar va audit.</p>'+SV;
+SYS.id_init=async()=>{const el=$("#sysv");
+  if(!API.tok()){el.innerHTML=box("Kirish / Ro‘yxatdan o‘tish",'<label>Email</label><input class="in" id="em" type="email" style="width:100%"><label>Parol (kamida 8 belgi)</label><input class="in" id="pw" type="password" style="width:100%"><div class="row" style="margin-top:12px"><button class="btn" data-act="login">Kirish</button><button class="btn g" data-act="reg">Ro‘yxatdan o‘tish</button></div>');return}
+  try{const me=await API.call("/api/me"),k=(await API.call("/api/keys")).providers,au=(await API.call("/api/audit")).audit;
+    el.innerHTML=box(esc(me.email),`<span class="st ok">${me.role}</span> <span class="st">${me.plan}</span><div style="color:var(--mu);margin:6px 0 10px">Ruxsatlar: ${me.perms.join(", ")}</div><button class="btn g" data-act="logout">Chiqish</button>`)+
+    box("AI kalitlar (serverda shifrlanadi)",["groq","anthropic","openai"].map(p=>`<div class="row" style="margin-bottom:8px"><b style="width:85px">${p}</b>${k.includes(p)?`<span class="st ok">ulangan</span><button class="btn sm g" data-act="kdel" data-p="${p}">O‘chirish</button>`:`<input class="in" type="password" id="k-${p}" placeholder="API kalit"><button class="btn sm" data-act="kset" data-p="${p}">Saqlash</button>`}</div>`).join(""))+
+    box("Audit",au.map(a=>`<div class="note">${esc(a.action)} ${esc(a.detail||"")} <small style="color:var(--mu)">${when(a.ts)}</small></div>`).join("")||"Bo‘sh");
+  }catch(e){el.innerHTML=fail(e)}};
+
+const WF0={steps:[{id:"mesh",type:"tool",ws:"game",tool:"blender.generate_script",args:{name:"{{input}}",preset:"hero"}},{id:"note",type:"note",ws:"game",text:"Workflow orqali yaratildi: {{mesh}}"}]};
+SYS.wf=()=>'<h1>Workflow</h1><p class="sub">Qadamlar: ai, tool, http, set, note, emit. Endi 3D/IT vositalarini avtomatik zanjirga ulash mumkin.</p>'+SV;
+SYS.wf_init=async()=>{const el=$("#sysv");
+  try{const L=(await API.call("/api/workflows")).workflows;
+    el.innerHTML=box("Yangi Workflow",`<div class="row"><input class="in" id="wn" value="3D Auto Builder"><select class="in" id="wt" style="flex:0 0 190px"><option value="manual">Qo‘lda</option><option value="event:chat.done">Chat tugaganda</option><option value="event:custom">Custom hodisa</option></select></div><textarea class="in" id="wj" rows="8" style="width:100%;margin-top:8px;font:12px monospace">${esc(JSON.stringify(WF0,null,2))}</textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="wsave">Saqlash</button></div>`)+
+    '<div class="row" style="margin-bottom:10px"><input class="in" id="wi" value="knight" placeholder="Kirish matni ({{input}})"></div>'+
+    (L.map(w=>box(esc(w.name)+` <span class="st">${esc(w.trigger)}</span>`,`<div class="row"><button class="btn sm" data-act="wrun" data-id="${w.id}">Ishga tushirish</button><button class="btn sm g" data-act="wdel" data-id="${w.id}">O‘chirish</button></div><pre id="wo-${w.id}">${w.spec.steps.length} qadam</pre>`)).join("")||'<div class="empty">Hali workflow yo‘q.</div>');
+  }catch(e){el.innerHTML=fail(e)}};
+
+SYS.res=()=>'<h1>Resurslar</h1><p class="sub">Oylik token limiti va sarf.</p>'+SV;
+SYS.res_init=async()=>{const el=$("#sysv");
+  try{const u=await API.call("/api/usage"),p=Math.min(100,Math.round(u.used/u.limit*100));
+    el.innerHTML=box("Reja: "+u.plan,`<div style="height:10px;border-radius:6px;background:var(--bg);border:1px solid var(--ln);overflow:hidden"><div style="width:${p}%;height:100%;background:var(--a)"></div></div><div style="margin-top:8px">${u.used.toLocaleString()} / ${u.limit.toLocaleString()} token (${p}%) | ${u.rpm} req/min</div>`)+
+    box("Provayderlar",u.by_provider.map(r=>`<div class="note">${esc(r.provider)}: ${r.calls} chaqiruv, ${(r.tin+r.tout).toLocaleString()} token</div>`).join("")||"Hali sarf yo‘q.");
+  }catch(e){el.innerHTML=fail(e)}};
+
+/* ===== HODISALAR VA ASBOBLARNI ISHLATISH ===== */
+async function execTool(tool,args,autoOpenFile){
+  try{
+    const r=await API.call("/api/tools/run","POST",{ws:view,tool,args});
+    toolOut=JSON.stringify(r.result,null,2);
+    wsFiles=(await API.call("/api/files/"+view)).files;
+    await Omega.syncCtx(view);
+    if(autoOpenFile){
+      const fname=typeof autoOpenFile==="function"?autoOpenFile(r.result):autoOpenFile;
+      if(fname){openFile=await API.call("/api/files/"+view+"/read?path="+encodeURIComponent(fname));tab="files"}
+    }
+  }catch(e){toolOut="Xato: "+e.message}
+  render();
+}
+
+async function send(){
+  const q=$("#q").value.trim();if(!q||busy)return;
+  busy=true;const id=view;$("#q").value="";render();
+  await Omega.run(id,q);
+  if(API.tok()){try{wsFiles=(await API.call("/api/files/"+id)).files}catch{}}
+  busy=false;if(view===id)render();
+}
+
+document.addEventListener("click",async e=>{
+  const nv=e.target.closest("[data-v]"),nd=e.target.closest("[data-m]"),tb=e.target.closest("[data-tab]");
+  if(nd){sel=nd.dataset.m;return render()}
+  if(tb){tab=tb.dataset.tab;return render()}
+  if(nv){
+    const v=nv.dataset.v;
+    if(v==="set")return settingsDlg();
+    if(v==="theme"){document.documentElement.dataset.theme=document.documentElement.dataset.theme==="light"?"dark":"light";return}
+    view=v;if(Omega.R.workspace[v])return loadWS(v);return render();
+  }
+  if(e.target.id==="send")return send();
+  if(e.target.id==="addn"){const t=$("#nt").value.trim();if(t){const c=Omega.ctx(view);c.notes.push(t);Omega.saveCtx(view,c);render()}return}
+
+  // Quiz javobini tekshirish
+  const qo=e.target.closest("[data-qans]");
+  if(qo){qo.classList.add(qo.dataset.qi===qo.dataset.qans?"ok":"bad");return}
+
+  // Fayl amallari
+  const fo=e.target.closest("[data-fopen]");
+  if(fo){openFile=await API.call("/api/files/"+view+"/read?path="+encodeURIComponent(fo.dataset.fopen));return render()}
+  const fd=e.target.closest("[data-fdel]");
+  if(fd){await API.call("/api/files/"+view+"?path="+encodeURIComponent(fd.dataset.fdel),"DELETE");if(openFile&&openFile.path===fd.dataset.fdel)openFile=null;wsFiles=(await API.call("/api/files/"+view)).files;return render()}
+  const fa=e.target.closest("[data-fact]");
+  if(fa){
+    const k=fa.dataset.fact;
+    if(k==="refresh"){wsFiles=(await API.call("/api/files/"+view)).files;return render()}
+    if(k==="new"){const p=prompt("Fayl nomi (masalan: app.py):");if(p){await API.call("/api/files/"+view,"PUT",{path:p,content:""});wsFiles=(await API.call("/api/files/"+view)).files;openFile={path:p,content:""};render()}return}
+    if(k==="save"&&openFile){openFile.content=$("#f-ed").value;await API.call("/api/files/"+view,"PUT",openFile);toolOut="Saqlandi: "+openFile.path;return render()}
+    if(k==="runpy"&&openFile){openFile.content=$("#f-ed").value;await API.call("/api/files/"+view,"PUT",openFile);tab="tools";return execTool("code.run_python",{path:openFile.path})}
+  }
+
+  // Workspace vosita tugmalari
+  const tl=e.target.closest("[data-tool]");
+  if(tl){
+    const t=tl.dataset.tool;
+    if(t==="it-run"){await API.call("/api/files/it","PUT",{path:$("#it-fn").value,content:$("#it-code").value});return execTool("code.run_python",{path:$("#it-fn").value})}
+    if(t==="it-sec"){await API.call("/api/files/it","PUT",{path:$("#it-fn").value,content:$("#it-code").value});return execTool("sec.analyze",{path:$("#it-fn").value})}
+    if(t==="git-st")return execTool("git.status",{init:false});
+    if(t==="git-init")return execTool("git.status",{init:true});
+    if(t==="g-gen")return execTool("blender.generate_script",{name:$("#g-name").value,preset:$("#g-pre").value},r=>r.obj_file);
+    if(t==="g-bl")return execTool("blender.run_headless",{script:$("#g-name").value+"_blender.py",out:$("#g-name").value+".glb"});
+    if(t==="g-scene")return execTool("game.scaffold_scene",{title:$("#g-title").value},r=>r.file);
+    if(t==="m-svg")return execTool("media.svg_gen",{name:"banner",title:$("#m-t").value,subtitle:$("#m-s").value},r=>r.file);
+    if(t==="m-sb")return execTool("media.storyboard",{title:"Omega_Promo"},r=>r.file);
+    if(t==="m-pal")return execTool("media.palette",{mood:$("#m-mood").value},r=>r.file);
+    if(t==="e-quiz")return execTool("edu.quiz_gen",{topic:$("#e-top").value},r=>r.file);
+    if(t==="e-chal")return execTool("edu.challenge",{name:$("#e-ch").value},r=>r.task_file);
+    if(t==="a-http")return execTool("auto.http_test",{url:$("#a-url").value,method:"GET"});
+    if(t==="a-wf")return execTool("auto.create_wf",{name:"3D_Generator_WF",trigger:"manual",steps:WF0.steps});
+    if(t==="a-emit")return execTool("auto.emit",{event:"custom",payload:"Omega trigger"});
+    if(t==="r-fetch")return execTool("research.fetch_extract",{url:$("#r-url").value,name:"web_source"},r=>r.file);
+    if(t==="r-cmp")return execTool("research.compare_table",{title:$("#r-tit").value,items:["Project Omega","Alohida ilovalar"],criteria:["Kontekst","Avtomatizatsiya","Tezlik"]},r=>r.file);
+  }
+
+  // Identity & Workflow amallari
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act,v=view,er=m=>{const x=$("#er");if(x)x.textContent=m};
+  try{
+    if(a==="login"||a==="reg"){const d=await API.call(a==="reg"?"/api/register":"/api/login","POST",{email:$("#em").value,password:$("#pw").value});const s=Omega.store.get();s.tok=d.token;Omega.store.set(s)}
+    else if(a==="logout"){await API.call("/api/logout","POST");const s=Omega.store.get();delete s.tok;Omega.store.set(s)}
+    else if(a==="kset"){await API.call("/api/keys","PUT",{provider:b.dataset.p,key:$("#k-"+b.dataset.p).value});const c=Omega.settings();if(c.provider==="srv-mock")Omega.saveSettings({...c,provider:"srv-"+b.dataset.p})}
+    else if(a==="kdel")await API.call("/api/keys/"+b.dataset.p,"DELETE");
+    else if(a==="wsave")await API.call("/api/workflows","POST",{name:$("#wn").value,trigger:$("#wt").value,spec:JSON.parse($("#wj").value)});
+    else if(a==="wdel")await API.call("/api/workflows/"+b.dataset.id,"DELETE");
+    else if(a==="wrun"){const o=$("#wo-"+b.dataset.id);o.textContent="Bajarilmoqda…";const r=await API.call("/api/workflows/"+b.dataset.id+"/run","POST",{input:$("#wi").value});o.textContent=r.status+"\n"+r.log.map(l=>(l.ok?"✓ ":"✗ ")+l.id+": "+l.out).join("\n");return}
+    if(view===v&&SYS[v+"_init"])SYS[v+"_init"]();
+  }catch(x){er(x.message)}
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.id==="q")send();
+  if(e.key==="Enter"&&e.target.id==="nt")$("#addn").click();
+});
+render();
+</script>
+</body>
+</html>
